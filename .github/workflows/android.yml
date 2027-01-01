@@ -26,23 +26,27 @@ jobs:
 
       - name: Extraer proyecto
         run: |
-          mkdir proyecto
-          unzip -q mi_medicacion_android_compilar_desde_celular.zip -d proyecto
+          mkdir -p proyecto
+          unzip -q mi_medicacion_android_desde_cero.zip -d proyecto
+
           echo "Contenido extraído:"
-          find proyecto -maxdepth 5 -type f
+          find proyecto -maxdepth 6 -type f
+
           SETTINGS=$(find proyecto -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+
           if [ -z "$SETTINGS" ]; then
-            echo "No se encontró settings.gradle"
+            echo "ERROR: No se encontró settings.gradle"
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> $GITHUB_ENV
 
-      - name: Compilar APK
+          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> "$GITHUB_ENV"
+
+      - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Ejecutar compilación
+      - name: Compilar APK
         run: |
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
@@ -52,3 +56,4 @@ jobs:
         with:
           name: mi-medicacion-apk
           path: proyecto/**/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
