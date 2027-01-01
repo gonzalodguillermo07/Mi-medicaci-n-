@@ -1,0 +1,47 @@
+name: Compilar APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extraer proyecto
+        run: |
+          mkdir proyecto
+          unzip -q mi_medicacion_android_compilar_desde_celular.zip -d proyecto
+          find proyecto -name settings.gradle -exec dirname {} \; > ruta.txt
+          echo "PROJECT_DIR=$(head -n 1 ruta.txt)" >> $GITHUB_ENV
+
+      - name: Compilar APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Ejecutar compilación
+        run: |
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mi-medicacion-apk
+          path: proyecto/**/app/build/outputs/apk/debug/app-debug.apk
