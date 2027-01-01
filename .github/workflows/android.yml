@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
 
       - name: Preparar Android
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Extraer proyecto
         run: |
