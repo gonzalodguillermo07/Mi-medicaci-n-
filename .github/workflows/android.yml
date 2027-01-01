@@ -1,3 +1,4 @@
+
 name: Compilar APK
 
 on:
@@ -27,8 +28,14 @@ jobs:
         run: |
           mkdir proyecto
           unzip -q mi_medicacion_android_compilar_desde_celular.zip -d proyecto
-          find proyecto -name settings.gradle -exec dirname {} \; > ruta.txt
-          echo "PROJECT_DIR=$(head -n 1 ruta.txt)" >> $GITHUB_ENV
+          echo "Contenido extraído:"
+          find proyecto -maxdepth 5 -type f
+          SETTINGS=$(find proyecto -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "No se encontró settings.gradle"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> $GITHUB_ENV
 
       - name: Compilar APK
         uses: gradle/actions/setup-gradle@v4
